@@ -12,7 +12,7 @@ class DataGenerator:
     def __init__(self, gcs_service: GCSService):
         self.gcs_service = gcs_service
 
-    def generate_dataset(self, project: Project, config: Dict[str, Any]) -> List[Dict[str, Any]]:
+    def generate_dataset(self, project: Project, config: Dict[str, Any], progress_callback=None) -> List[Dict[str, Any]]:
         """
         Generate synthetic examples for the project.
         
@@ -43,46 +43,43 @@ class DataGenerator:
         num_examples = config.get("num_examples", 5)
         
         try:
-            # We use the ExampleGenerator to produce JSON strings, then parse them.
-            # This is more robust than trying to Predict(Sig) directly without inputs.
             predictor = dspy.Predict(ExampleGenerator)
-            
-            # Note: In production we might batch this or use n=num_examples
-            response = predictor(task_description=task_desc, config=dict(n=num_examples))
-            
+
             data = []
-            for completion in response.completions:
+            for i in range(num_examples):
                 try:
-                    # Clean the output if it has markdown code blocks
-                    json_str = completion.example_json.strip()
+                    response = predictor(
+                        task_description=f"{task_desc} Generate example {i+1} of {num_examples}. Be diverse."
+                    )
+
+                    json_str = response.example_json.strip()
                     if json_str.startswith("```json"):
                         json_str = json_str[7:]
+                    if json_str.startswith("```"):
+                        json_str = json_str[3:]
                     if json_str.endswith("```"):
                         json_str = json_str[:-3]
-                    
-                    item = json.loads(json_str)
-                    
-                    # Validate keys match schema
-                    # (Simple check, can be more strict)
-                    # We expect both inputs and outputs to be present for a "Dataset"
-                    # But for "DataGen", we typically generate INPUT and OUTPUT pairs.
-                    
-                    # Flatten if the JSON structure is nested or just verify keys.
-                    # We assume the generator produced a flat dict matching Sig fields.
+
+                    item = json.loads(json_str.strip())
                     data.append(item)
-                except json.JSONDecodeError:
-                    logger.warning("Failed to parse generated example JSON: " + completion.example_json[:100])
+
+                    if progress_callback:
+                        progress_callback(i + 1, num_examples)
+
+                except json.JSONDecodeError as exc:
+                    logger.warning(f"Failed to parse generated example {i+1}: {exc}")
                     continue
-                except Exception as e:
-                    logger.warning(f"Error processing generated example: {e}")
+                except Exception as exc:
+                    logger.warning(f"Error generating example {i+1}: {exc}")
                     continue
-            
+
             if not data:
-                logger.warning("No valid examples generated.")
                 raise RuntimeError("Failed to generate any valid examples.")
-                
+
             return data
 
+        except RuntimeError:
+            raise
         except Exception as e:
             logger.error(f"Data generation failed: {e}")
             raise RuntimeError(f"Data generation failed: {e}")

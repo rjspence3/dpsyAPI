@@ -13,7 +13,11 @@ security = HTTPBearer()
 # Auth Configuration
 CLERK_SECRET_KEY = os.getenv("CLERK_SECRET_KEY")
 CLERK_PEM_PUBLIC_KEY = os.getenv("CLERK_PEM_PUBLIC_KEY")
-MOCK_AUTH_MODE = os.getenv("MOCK_AUTH_MODE", "false").lower() == "true"
+ENVIRONMENT = os.getenv("ENVIRONMENT", "development")
+MOCK_AUTH_MODE = (
+    os.getenv("MOCK_AUTH_MODE", "false").lower() == "true"
+    and ENVIRONMENT != "production"
+)
 
 def verify_token(token: str) -> dict:
     """

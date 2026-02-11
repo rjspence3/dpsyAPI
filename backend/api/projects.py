@@ -22,8 +22,11 @@ async def create_project(
         return project
     except SchemaValidationError as e:
         raise HTTPException(status_code=400, detail=str(e))
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+    except Exception:
+        raise HTTPException(
+            status_code=500,
+            detail={"error": {"code": "INTERNAL_ERROR", "message": "Failed to create project"}}
+        )
 
 @router.get("/", response_model=List[Project])
 async def list_projects(

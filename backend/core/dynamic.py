@@ -62,9 +62,9 @@ class DynamicSignatureFactory:
         
         # Restore fields as attributes because dspy.Signature metaclass removes them
         # (It moves them to model_fields, but tests/users expect to access them on the class)
-        for name, field in fields.items():
-            if name != '__annotations__':
-                setattr(Sig, name, field)
+        for field_name, field in fields.items():
+            if field_name != '__annotations__':
+                setattr(Sig, field_name, field)
                 
         return Sig
 

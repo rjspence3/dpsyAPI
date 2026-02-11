@@ -45,5 +45,8 @@ async def invoke_project(
     try:
         result = await invoker.invoke(project, request.inputs)
         return result
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+    except Exception:
+        raise HTTPException(
+            status_code=500,
+            detail={"error": {"code": "INTERNAL_ERROR", "message": "Invocation failed"}}
+        )

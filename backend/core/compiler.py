@@ -64,8 +64,8 @@ class AgentOptimizer:
                 from dspy.teleprompt import BootstrapFewShot
                 teleprompter = BootstrapFewShot(metric=simple_metric, max_bootstrapped_demos=4, max_labeled_demos=4)
             elif optimizer_type == "mipro":
-                from dspy.teleprompt import MIPRO
-                teleprompter = MIPRO(metric=simple_metric)
+                from dspy.teleprompt import MIPROv2
+                teleprompter = MIPROv2(metric=simple_metric, auto="light")
             else:
                  logger.warning(f"Unknown optimizer {optimizer_type}, defaulting to BootstrapFewShot")
                  from dspy.teleprompt import BootstrapFewShot
@@ -75,11 +75,9 @@ class AgentOptimizer:
             logger.info(f"Starting compilation for project {project.id} with {len(examples)} examples.")
             compiled_program = teleprompter.compile(student, trainset=examples)
             
-            # Serialize
-            # In a real scenario, we'd use proper caching or serialization.
-            # For now, we return a representation.
+            # Serialize the compiled program state
             artifact = {
-                "program": "compiled_state_placeholder",
+                "program_state": compiled_program.dump_state(),
                 "optimizer": optimizer_type,
                 "project_id": project.id
             }

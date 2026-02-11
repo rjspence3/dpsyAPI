@@ -1,3 +1,4 @@
+import asyncio
 import logging
 import json
 import dspy
@@ -37,16 +38,9 @@ class RuntimeInvoker:
                 logger.info(f"No compiled artifact found for {project_id}, using Zero-Shot.")
         
         # Instantiate Module
-        if compiled_state:
-            # For this MVP, we assume the compiled artifact maps to a ChainOfThought
-            # In complex cases, we need to know the architecture.
+        if compiled_state and "program_state" in compiled_state:
             program = dspy.ChainOfThought(Sig)
-            # Load state (mocking the logic as dspy format varies)
-            # program.load_state_dict(compiled_state) 
-            # or program.load(path)
-            # Since dspy state loading usually expects a file or dict, we handle simply:
-            # For the purpose of the test (and MVP), we just instantiate CoT.
-            pass
+            program.load_state(compiled_state["program_state"])
         else:
             # Zero Shot
             program = dspy.Predict(Sig)
@@ -56,9 +50,8 @@ class RuntimeInvoker:
         # We need to map inputs. 
         # dspy expects kwargs matching input fields.
         
-        # Note: dspy is sync. In prod, run in executor.
         try:
-            prediction = program(**inputs)
+            prediction = await asyncio.to_thread(program, **inputs)
             
             # Map output
             result = {}
@@ -69,4 +62,4 @@ class RuntimeInvoker:
             return result
         except Exception as e:
             logger.error(f"Invocation failed: {e}")
-            raise e
+            raise

@@ -20,9 +20,9 @@ logger = logging.getLogger(__name__)
 # Configure DSPy
 if settings.OPENAI_API_KEY:
     try:
-        lm = dspy.OpenAI(model='gpt-4', api_key=settings.OPENAI_API_KEY)
-        dspy.settings.configure(lm=lm)
-        logger.info("DSPy configured with OpenAI (gpt-4)")
+        lm = dspy.LM('openai/gpt-4o-mini', api_key=settings.OPENAI_API_KEY)
+        dspy.configure(lm=lm)
+        logger.info("DSPy configured with OpenAI (gpt-4o-mini)")
     except Exception as e:
         logger.error(f"Failed to configure DSPy: {e}")
 else:

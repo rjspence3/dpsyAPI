@@ -18,43 +18,38 @@ class TestDataGenerator:
     def test_initialization(self, generator):
         assert generator.gcs_service is not None
 
-    @patch("dspy.Signature") 
+    @patch("dspy.Signature")
     def test_generate_examples_success(self, mock_dspy_sig, generator):
         """Should generate examples using teacher model."""
+        import json
+
         project = Project(
-            id="p1", owner_uid="u1", name="Test", api_key="k", 
+            id="p1", owner_uid="u1", name="Test", api_key="k",
             schema_definition={
                 "inputs": [{"name": "q", "type": "str", "desc": "Question"}],
                 "outputs": [{"name": "a", "type": "str", "desc": "Answer"}]
-            }, 
+            },
             created_at='2024-01-01', updated_at='2024-01-01'
         )
-        
-        # Configure Teacher config
-        config = {"teacher_model": "gpt-4", "num_examples": 5}
-        
+
+        config = {"teacher_model": "gpt-4", "num_examples": 3}
+
         with patch("backend.core.generator.dspy.Predict") as mock_predict:
-            # Mock the return value of the predictor chain
             mock_instance = mock_predict.return_value
-            
-            # The new implementation expects completions to have 'example_json' attribute
-            # which is a JSON string.
-            import json
-            ex1 = json.dumps({"q": "Q1", "a": "A1"})
-            ex2 = json.dumps({"q": "Q2", "a": "A2"})
-            
-            mock_instance.return_value = MagicMock(completions=[
-                MagicMock(example_json=ex1), 
-                MagicMock(example_json=ex2)
-            ])
-            # Also mock calling the instance to return itself or the result
-            mock_instance.side_effect = None 
-            
+
+            responses = [
+                MagicMock(example_json=json.dumps({"q": "Q1", "a": "A1"})),
+                MagicMock(example_json=json.dumps({"q": "Q2", "a": "A2"})),
+                MagicMock(example_json=json.dumps({"q": "Q3", "a": "A3"})),
+            ]
+            mock_instance.side_effect = responses
+
             examples = generator.generate_dataset(project, config)
-            
-            assert len(examples) == 2
+
+            assert len(examples) == 3
             assert examples[0]["q"] == "Q1"
-            assert examples[0]["a"] == "A1"
+            assert examples[1]["a"] == "A2"
+            assert mock_instance.call_count == 3
 
     @pytest.mark.asyncio
     async def test_save_dataset_to_gcs(self, generator, mock_gcs):
