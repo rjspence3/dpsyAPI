@@ -18,8 +18,8 @@ class TestDynamicSignatureFactory:
         assert issubclass(Sig, dspy.Signature)
         assert hasattr(Sig, 'text')
         assert hasattr(Sig, 'result')
-        assert isinstance(Sig.text, dspy.InputField)
-        assert isinstance(Sig.result, dspy.OutputField)
+        assert Sig.model_fields['text'].json_schema_extra['__dspy_field_type'] == 'input'
+        assert Sig.model_fields['result'].json_schema_extra['__dspy_field_type'] == 'output'
     
     def test_creates_signature_with_multiple_inputs_outputs(self):
         """Should handle multiple input and output fields."""
@@ -54,8 +54,8 @@ class TestDynamicSignatureFactory:
         
         Sig = DynamicSignatureFactory.create_signature("QA", schema)
         
-        assert Sig.query.desc == "User search query"
-        assert Sig.answer.desc == "Generated answer"
+        assert Sig.model_fields['query'].json_schema_extra['desc'] == "User search query"
+        assert Sig.model_fields['answer'].json_schema_extra['desc'] == "Generated answer"
     
     def test_signature_name_matches_parameter(self):
         """Created class should have the specified name."""

@@ -67,9 +67,10 @@ class AgentOptimizer:
                 from dspy.teleprompt import MIPROv2
                 teleprompter = MIPROv2(metric=simple_metric, auto="light")
             else:
-                 logger.warning(f"Unknown optimizer {optimizer_type}, defaulting to BootstrapFewShot")
-                 from dspy.teleprompt import BootstrapFewShot
-                 teleprompter = BootstrapFewShot(metric=simple_metric)
+                raise ValueError(
+                    f"Unknown optimizer type: '{optimizer_type}'. "
+                    f"Supported: 'bootstrap_few_shot', 'mipro'."
+                )
                  
             # 5. Compile
             logger.info(f"Starting compilation for project {project.id} with {len(examples)} examples.")

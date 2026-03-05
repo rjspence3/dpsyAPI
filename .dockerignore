@@ -1,0 +1,13 @@
+.git
+.github
+tests/
+.env*
+__pycache__/
+frontend/
+*.db
+*.md
+.claude/
+.venv/
+*.log
+.DS_Store
+.pytest_cache/

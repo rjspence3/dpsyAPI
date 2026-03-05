@@ -39,8 +39,9 @@ class DataGenerator:
             task_description = dspy.InputField(desc="Description of the task schema")
             example_json = dspy.OutputField(desc="JSON string of a single example matching the schema")
             
+        from backend.core.config import settings
         task_desc = f"Task Name: {project.name}. Inputs: {project.schema_definition.get('inputs')}. Outputs: {project.schema_definition.get('outputs')}."
-        num_examples = config.get("num_examples", 5)
+        num_examples = min(config.get("num_examples", 5), settings.MAX_NUM_EXAMPLES)
         
         try:
             predictor = dspy.Predict(ExampleGenerator)
@@ -88,10 +89,7 @@ class DataGenerator:
         """
         Save dataset to GCS.
         """
-        # Upload as JSONL
-        content = ""
-        for item in data:
-            content += json.dumps(item) + "\n"
+        content = "\n".join(json.dumps(item) for item in data) + "\n"
             
         filename = f"datasets/{project_id}/generated_{len(data)}.jsonl"
         url = await self.gcs_service.upload_file(filename, content.encode("utf-8"), content_type="application/jsonl")
