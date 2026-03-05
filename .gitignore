@@ -10,3 +10,8 @@ __pycache__/
 node_modules/
 .vercel/
 *.tsbuildinfo
+.build-agent/
+local_cache/
+assertion.log
+openai_usage.log
+debug_*.py
