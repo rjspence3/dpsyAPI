@@ -1,4 +1,5 @@
 import logging
+import os
 import jwt
 from fastapi import HTTPException, Security
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
@@ -9,16 +10,8 @@ logger = logging.getLogger(__name__)
 
 security = HTTPBearer()
 
-CLERK_PEM_PUBLIC_KEY = None
-CLERK_SECRET_KEY = None
-
-try:
-    from backend.core.config import settings as _s
-    import os
-    CLERK_SECRET_KEY = os.getenv("CLERK_SECRET_KEY")
-    CLERK_PEM_PUBLIC_KEY = os.getenv("CLERK_PEM_PUBLIC_KEY")
-except Exception:
-    pass
+CLERK_PEM_PUBLIC_KEY = os.getenv("CLERK_PEM_PUBLIC_KEY")
+CLERK_SECRET_KEY = os.getenv("CLERK_SECRET_KEY")
 
 JWT_REQUIRED_CLAIMS = {"require": ["exp", "sub", "iat"]}
 
