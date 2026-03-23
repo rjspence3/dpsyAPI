@@ -15,3 +15,6 @@ local_cache/
 assertion.log
 openai_usage.log
 debug_*.py
+HANDOFF-*.md
+.claudeignore
+docs/marketing/
