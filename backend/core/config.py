@@ -8,9 +8,10 @@ class Settings(BaseSettings):
     PROJECT_API_KEY_PREFIX: str = "sk_proj_"
     PROJECT_ID_LENGTH: int = 16
 
-    OPENAI_API_KEY: str
-    GCP_PROJECT_ID: str
-    GCS_BUCKET_NAME: str
+    OPENAI_API_KEY: str = ""
+    ANTHROPIC_API_KEY: str = ""
+    GCP_PROJECT_ID: str = ""
+    GCS_BUCKET_NAME: str = ""
     STRIPE_SECRET_KEY: str = ""
 
     CLOUD_TASKS_QUEUE: str = ""

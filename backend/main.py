@@ -25,15 +25,15 @@ limiter = Limiter(key_func=get_remote_address, default_limits=["60/minute"])
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    if settings.OPENAI_API_KEY:
+    if settings.ANTHROPIC_API_KEY:
         try:
-            lm = dspy.LM('openai/gpt-4o-mini', api_key=settings.OPENAI_API_KEY)
+            lm = dspy.LM('anthropic/claude-haiku-3-5', api_key=settings.ANTHROPIC_API_KEY)
             dspy.configure(lm=lm)
-            logger.info("DSPy configured with OpenAI (gpt-4o-mini)")
+            logger.info("DSPy configured with Anthropic (claude-haiku-3-5)")
         except Exception as e:
             logger.error(f"Failed to configure DSPy: {e}")
     else:
-        logger.warning("OPENAI_API_KEY not set. DSPy functionality will fail at runtime.")
+        logger.warning("ANTHROPIC_API_KEY not set. DSPy functionality will fail at runtime.")
 
     try:
         from backend.api.dependencies import get_firestore_service
