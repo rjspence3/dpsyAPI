@@ -11,7 +11,7 @@ from slowapi import Limiter
 from slowapi.util import get_remote_address
 from slowapi.errors import RateLimitExceeded
 
-from backend.api import projects, jobs, runtime, internal
+from backend.api import projects, jobs, runtime, internal, optimize
 from backend.core.config import settings
 from backend.core.logging import configure_logging
 from backend.middleware.security_headers import SecurityHeadersMiddleware
@@ -107,6 +107,7 @@ app.include_router(projects.router, prefix="/api/projects", tags=["projects"])
 app.include_router(jobs.router, prefix="/api/projects", tags=["jobs"])
 app.include_router(runtime.router, prefix="/api/runtime", tags=["runtime"])
 app.include_router(internal.router, prefix="/internal", tags=["internal"])
+app.include_router(optimize.router, prefix="/api/optimize", tags=["optimize"])
 
 
 @app.get("/health")
