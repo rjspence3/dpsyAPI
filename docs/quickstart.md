@@ -6,7 +6,7 @@ Get your first optimized AI agent running in under 30 minutes.
 
 ## Prerequisites
 
-- An account at [thearbitragefactory.com](https://thearbitragefactory.com)
+- An account at [dspyAPI](https://dpsyapi-frontend.vercel.app)
 - An OpenAI API key (used by the backend during optimization)
 
 ---
@@ -78,7 +78,7 @@ When complete, the **Optimization Results** panel shows:
 ## Step 5 — Call the Inference API
 
 ```bash
-curl -X POST "https://api.thearbitragefactory.com/api/runtime/invoke" \
+curl -X POST "https://dpsyapi-backend.up.railway.app/api/runtime/invoke" \
   -H "X-API-Key: dspy_sk_your_key_here" \
   -H "Content-Type: application/json" \
   -d '{"inputs": {"text": "This product is incredible!"}}'
@@ -99,7 +99,7 @@ Response:
 import requests
 
 API_KEY = "dspy_sk_your_key_here"
-ENDPOINT = "https://api.thearbitragefactory.com/api/runtime/invoke"
+ENDPOINT = "https://dpsyapi-backend.up.railway.app/api/runtime/invoke"
 
 response = requests.post(
     ENDPOINT,

@@ -2,8 +2,8 @@
 
 A serverless platform for building and deploying optimized AI agents. Define your schema, generate training data, optimize with DSPy's MIPROv2, and deploy behind an API — achieving 10–30x cost reduction vs. raw GPT-4o prompting.
 
-**Production:** https://thearbitragefactory.com
-**API:** https://api.thearbitragefactory.com
+**Production:** https://dpsyapi-frontend.vercel.app
+**API:** https://dpsyapi-backend.up.railway.app
 
 ---
 

@@ -1,6 +1,6 @@
 # API Reference
 
-**Base URL:** `https://api.thearbitragefactory.com`
+**Base URL:** `https://dpsyapi-backend.up.railway.app`
 **Auth:** Clerk JWT via `Authorization: Bearer <token>` (user-facing endpoints)
 **Inference auth:** `X-API-Key: <project_api_key>` (inference endpoint only)
 
